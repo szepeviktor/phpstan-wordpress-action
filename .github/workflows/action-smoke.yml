@@ -15,6 +15,12 @@ jobs:
         with:
           paths: tests/action-fixture.php
           level: '5'
+          wordpress-stubs-version: '6.6.2'
+      - name: Check selected WordPress stubs version
+        shell: bash
+        run: |
+          composer show --working-dir="$PHPSTAN_WP_TOOLS" php-stubs/wordpress-stubs --format=json \
+            | php -r '$package = json_decode(stream_get_contents(STDIN), true); exit(in_array("v6.6.2", $package["versions"], true) ? 0 : 1);'
       - name: Honor the project's configured level
         shell: bash
         env:
@@ -25,6 +31,24 @@ jobs:
         run: |
           if output="$(bash scripts/run-action.sh 2>&1)"; then
               echo 'Expected PHPStan to report the missing parameter type.'
+              exit 1
+          fi
+          if [[ "$output" != *'missingType.parameter'* ]]; then
+              echo "$output"
+              exit 1
+          fi
+      - name: Auto-detect the project's configuration
+        shell: bash
+        env:
+          ACTION_PATHS: ''
+          ACTION_LEVEL: ''
+          ACTION_CONFIGURATION: ''
+          ACTION_AUTOLOAD_FILE: ''
+        run: |
+          trap 'rm -f phpstan.neon' EXIT
+          printf 'parameters:\n    level: 8\n    paths:\n        - tests/action-level-fixture.php\n' > phpstan.neon
+          if output="$(bash scripts/run-action.sh 2>&1)"; then
+              echo 'Expected PHPStan to use the detected level 8 configuration.'
               exit 1
           fi
           if [[ "$output" != *'missingType.parameter'* ]]; then
