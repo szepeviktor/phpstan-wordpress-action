@@ -23,9 +23,11 @@ jobs:
           ACTION_CONFIGURATION: tests/action-level.neon
           ACTION_AUTOLOAD_FILE: ''
         run: |
-          output="$(bash scripts/run-action.sh 2>&1)" && {
+          if output="$(bash scripts/run-action.sh 2>&1)"; then
               echo 'Expected PHPStan to report the missing parameter type.'
               exit 1
-          }
-          echo "$output"
-          [[ "$output" == *'missingType.parameter'* ]]
+          fi
+          if [[ "$output" != *'missingType.parameter'* ]]; then
+              echo "$output"
+              exit 1
+          fi
