@@ -1,0 +1,31 @@
+name: Action smoke test
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./
+        with:
+          paths: tests/action-fixture.php
+          level: '5'
+      - name: Honor the project's configured level
+        shell: bash
+        env:
+          ACTION_PATHS: ''
+          ACTION_LEVEL: ''
+          ACTION_CONFIGURATION: tests/action-level.neon
+          ACTION_AUTOLOAD_FILE: ''
+        run: |
+          output="$(bash scripts/run-action.sh 2>&1)" && {
+              echo 'Expected PHPStan to report the missing parameter type.'
+              exit 1
+          }
+          echo "$output"
+          [[ "$output" == *'missingType.parameter'* ]]
