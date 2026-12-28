@@ -1,4 +1,4 @@
-name: PHPStan for WordPress
+name: PHPStan WordPress Without Composer
 description: Run PHPStan with WordPress extensions without changing the project's Composer configuration.
 
 inputs:

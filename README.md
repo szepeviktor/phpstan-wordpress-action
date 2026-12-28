@@ -18,7 +18,7 @@ add PHPStan to your project's `composer.json` or install it yourself.
        runs-on: ubuntu-latest
        steps:
          - uses: actions/checkout@v5
-         - uses: szepeviktor/phpstan-wordpress-action@master
+         - uses: szepeviktor/phpstan-wordpress-action@v1
            with:
              paths: |
                plugin.php
@@ -56,7 +56,7 @@ For example, a project targeting WordPress 6.6 can select the `6.6.2` stubs
 release:
 
 ```yaml
-- uses: szepeviktor/phpstan-wordpress-action@master
+- uses: szepeviktor/phpstan-wordpress-action@v1
   with:
     paths: src/
     wordpress-stubs-version: '6.6.2'
@@ -82,7 +82,7 @@ steps:
       php-version: '8.3'
       tools: composer:v2
   - run: composer install --no-interaction --no-progress
-  - uses: szepeviktor/phpstan-wordpress-action@master
+  - uses: szepeviktor/phpstan-wordpress-action@v1
     with:
       paths: src/
 ```
